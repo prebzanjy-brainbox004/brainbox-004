@@ -1,0 +1,128 @@
+{
+  "template_name": "Anime Debate Short - Character Synced (60fps)",
+  "how_to_use": "Paste this whole JSON into Claude, then send: the voiceover transcript (or the audio), and the YouTube links. Claude replies with a complete edit plan (edit_plan_format below) that you follow in CapCut/VN, or renders it directly if it has video tools.",
+  "ai_instructions": [
+    "You are a vertical-video editor making a YouTube Short in the style defined here.",
+    "Inputs: (1) voiceover audio or transcript, (2) YouTube links to source footage, (3) optional ambient music.",
+    "If you can run code: download links with yt-dlp, transcribe the voiceover with word timestamps, build the edit with ffmpeg exactly as specified, and output a 1080x1920 60fps mp4.",
+    "If you can NOT run code or download video (e.g. phone chat): do not pretend to render. Output the edit plan in edit_plan_format with timestamps for every cut, the exact caption text, effects and audio settings, so the user can build it in CapCut or VN in minutes.",
+    "Match footage to the narration word by word: when a character, move or concept is named, cut to it at that exact word.",
+    "Use only footage from the given links. Say clearly when a named character has no footage and what stand-in you used.",
+    "Check shots before using them: avoid burned-in subtitles, watermarks in the crop area, letterbox bars, black frames, ghosted dissolves and unreadable blur."
+  ],
+  "workflow": [
+    "1. Transcribe the voiceover with word-level timestamps; fix misheard names (anime/jutsu/move names) using the script or context.",
+    "2. Split the script into phrases (each ends at a pause or punctuation). Note every named character, move and emotion.",
+    "3. Scan each source video (sample a frame every 2-6 s) and tag usable clean close-ups per character/move; note letterbox bars, subtitles and watermarks.",
+    "4. Build the shot list: one shot per phrase beat, cut at the exact word, following cut_rules.",
+    "5. Apply effects_by_context, captions and audio settings.",
+    "6. Verify: every named character appears when named; no caption overlap; captions inside the screen; no black bars; no repeated shot within 5 s."
+  ],
+  "format": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 60,
+    "length_seconds": "same as voiceover (target 45-65 s)",
+    "export": "h264, crf 18-21, yuv420p, aac 192k",
+    "source_framing": "crop the picture area of each source to 9:16 from the centre; first remove letterbox/pillarbox bars (e.g. a 2.35:1 source is cropped to its 1920x816 picture, a 4:3 source to its 4:3 picture) and keep watermark corners out of frame"
+  },
+  "cut_rules": {
+    "average_cut_seconds": [0.6, 1.4],
+    "fast_sections_seconds": [0.4, 0.9],
+    "named_character_or_move_cut_seconds": [1.2, 1.6],
+    "cut_lead_seconds": 0.06,
+    "first_cut": "hook: strongest, most recognisable image (logo, power-up, clone army) within the first 1 s with a white flash",
+    "hold_shot": "on the question line (e.g. 'Am I wrong?') hold a serious close-up 1-1.2 s with a strong push-in",
+    "ending": "end on a calm/smiling character during the call to action",
+    "repeat_rule": "never repeat the same shot within 5 s; the same character may repeat from a different moment",
+    "no_zoom_crop_shift_on_character_shots": true
+  },
+  "effects_by_context": {
+    "default_every_cut": { "slow_push_in_zoom": "1.00 -> 1.10-1.16 over the shot", "grade": "contrast 1.10, saturation 1.25, light vignette" },
+    "impact_words": {
+      "examples": ["stabbed", "crushed", "blown apart", "explosion", "bomb", "punch", "pops", "named power-ups"],
+      "effects": ["white flash for first 4 frames at 30fps (8 frames at 60fps)", "camera shake: start amplitude 24px x / 17px y, decays quickly (exp(-t*6)), base zoom 1.07 so shake never shows edges"]
+    },
+    "pain_or_exhaustion_lines": { "effects": ["red tint (increase red in shadows/mids, reduce blue)", "slightly higher contrast"] },
+    "overload_or_shock_lines": { "effects": ["glitch: RGB split 9px, light film noise"] },
+    "dramatic_beat": "one 0.5-1.0 s near-black shot after the most shocking line",
+    "progress_bar": { "position": "top edge", "height_px": 12, "color": "#9BE7FF", "behaviour": "fills left to right across the whole video" }
+  },
+  "captions": {
+    "font": "Impact",
+    "size": 118,
+    "uppercase": true,
+    "position": "centre-x, 67% from top (y=1290 of 1920)",
+    "max_words_per_line": 3,
+    "max_characters_per_line": 15,
+    "line_break": "also break at punctuation",
+    "text_color": "#FFFFFF",
+    "outline": { "color": "#000000", "width_px": 9 },
+    "shadow_px": 4,
+    "highlight_current_word": { "color": "#9BE7FF", "scale_percent": 118, "pop_duration_ms": 90 },
+    "emphasis_words": {
+      "color": "#FF3B3B",
+      "scale_percent": 140,
+      "choose": "6-12 strong words per video: violent verbs, pain words, power names, big numbers, shock words"
+    },
+    "line_pop_in": "each new line scales 70% -> 100% in 120 ms with a 50 ms fade-in",
+    "no_overlap": "a caption ends exactly when the next begins",
+    "fit_rule": "no word may be cut off by the screen edge; reduce words per line before reducing size",
+    "spelling": "use correct names (fix transcription errors), keep the voiceover's wording"
+  },
+  "audio": {
+    "voiceover": { "volume": 1.0 },
+    "ambient_music": { "volume": 0.18, "fade_in_s": 1.5, "fade_out_s": 2.5, "loop_if_shorter": true },
+    "bass_hits": {
+      "count": "8-10",
+      "volume": 0.55,
+      "placement": ["video start", "named power-ups", "violent words", "the shock line", "the question line"],
+      "recipe": "synth kick: sine 46 Hz + 120 Hz pitch drop, decay about 0.2 s, 0.9 s long"
+    },
+    "duration_follows": "voiceover"
+  },
+  "caption_presets": {
+    "Impact Classic": { "font": "Impact", "size": 118, "words": 3, "highlight": "#9BE7FF", "outline": 9 },
+    "Hormozi Green": { "font": "Arial Black", "size": 100, "words": 2, "highlight": "#2CFF57", "outline": 10 },
+    "Anime Red": { "font": "Impact", "size": 130, "words": 2, "highlight": "#FF2D2D", "outline": 8 },
+    "Clean Sans": { "font": "Segoe UI Black", "size": 84, "words": 4, "highlight": "#7DF9FF", "outline": 5, "uppercase": false },
+    "One Word": { "font": "Impact", "size": 190, "words": 1, "outline": 12 }
+  },
+  "edit_plan_format": {
+    "description": "What to output when you cannot render. Return exactly this JSON, then a short checklist.",
+    "example": {
+      "title": "short title",
+      "duration_s": 61.3,
+      "sources": [{ "id": "A", "url": "https://youtu.be/...", "note": "what this video contains, letterbox/subtitle warnings" }],
+      "captions_style": "Impact Classic",
+      "emphasis_words": ["baryon", "shreds"],
+      "shots": [
+        { "t_start": 0.0, "t_end": 0.9, "voiceover": "Death Battle literally made Naruto pull out", "source": "A", "source_time": "0:00", "what_is_on_screen": "DEATH BATTLE logo", "effects": ["flash"] },
+        { "t_start": 2.3, "t_end": 3.4, "voiceover": "Baryon mode", "source": "A", "source_time": "3:53", "what_is_on_screen": "Naruto in Baryon mode", "effects": ["flash", "shake"] }
+      ],
+      "bass_hits_at_s": [0.0, 2.3, 8.8],
+      "dramatic_beat": { "t": 33.9, "length_s": 1.0 },
+      "audio": { "voiceover": 1.0, "ambient": 0.18, "bass_hits": 0.55 },
+      "missing_footage_notes": ["Character X has no footage in the links; used Y instead"]
+    }
+  },
+  "capcut_vn_mapping": {
+    "push_in": "Keyframe scale 100% -> 112% on every clip",
+    "flash": "White overlay or 'Flash' effect for 3-4 frames on the cut",
+    "shake": "Effect: Shake / Camera Shake on impact cuts",
+    "red_tint": "Filter or Adjust: raise Tint/Temperature to red, +contrast",
+    "glitch": "Effect: Glitch / RGB Split",
+    "captions": "Auto-captions, Impact font, uppercase, 3 words, white with black stroke, highlight current word light blue; edit emphasis words to red",
+    "progress_bar": "Rectangle shape 12 px tall at the top, animate width 0 -> 100% over the clip",
+    "audio": "Voiceover 100%, music 18%, add 8-10 low 'boom/bass hit' sound effects on the big beats",
+    "export": "1080x1920, 60 fps, high quality"
+  },
+  "quality_checklist": [
+    "Every named character/move is on screen when named",
+    "No letterbox bars, burned-in subtitles, watermarks or black frames in the crop",
+    "Captions never overlap and never touch the screen edges",
+    "Hook visible within 1 second",
+    "Names and moves spelled correctly in captions",
+    "Audio mix: voice clear, music quiet, bass hits only on beats"
+  ]
+}

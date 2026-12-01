@@ -1,0 +1,136 @@
+{
+  "template_name": "Anime/Cartoon Ranking Short - Worst to Best (60fps)",
+  "version": "1.0",
+  "use_for": "Ranking or tier-list voiceovers ('every season ranked', 'top 10 fights', 'worst to best arcs').",
+  "how_to_use": "Paste this JSON into Claude, then send the voiceover (audio or transcript) and the YouTube links. Claude returns the edit plan in edit_plan_format, or renders it directly if it has video tools (yt-dlp + ffmpeg + a speech-to-text tool).",
+
+  "ai_instructions": [
+    "You are editing a vertical YouTube Short that ranks items from worst to best.",
+    "Transcribe the voiceover with word-level timestamps. Fix misheard names using context (e.g. 'Toff' -> 'Toph', 'Aman' -> 'Amon').",
+    "Split the voiceover into: intro, one block per ranked entry, outro/CTA. Each entry block starts at the word 'number' (or 'at number', 'taking number', 'breaking into the top 3').",
+    "For every entry, the FIRST shot after the rank is announced must clearly show that entry (its title card, key character or most recognisable scene). Then match every claim in the narration to a shot that shows it.",
+    "Footage must come only from the given links. If an entry has no footage in the links, say so and use the closest stand-in.",
+    "Before using a shot, check it: no burned-in subtitles, watermarks or channel mascots in the crop, no letterbox bars, no black or fading frames, no dissolves between two scenes.",
+    "If you cannot run code or download video, do not pretend to render; output the edit plan."
+  ],
+
+  "rules_from_the_user": {
+    "fps": 60,
+    "no_white_fade_at_start": "The first shot must not start with a white flash or a pale/white frame. Open straight on a strong, recognisable image.",
+    "no_stamps": "No big secondary colored text on screen. Only the captions.",
+    "captions_always": true
+  },
+
+  "format": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 60,
+    "max_length_seconds": 180,
+    "export": "h264 crf 18-21, yuv420p, aac 192k, faststart",
+    "source_framing": "Crop each source's real picture area (detect letterbox/pillarbox bars first) to 9:16 from the centre. Use xb (0-1) to shift the crop onto the character when they are off-centre.",
+    "fit_mode": "For wide shots that cannot be cropped (group shots, title cards, comic pages, logos): show the whole frame across the middle over a blurred, darkened copy of itself."
+  },
+
+  "structure": {
+    "intro": {
+      "length": "first sentence (3-5 s)",
+      "shots": "2-3 fast shots of the most iconic, best-looking moments across ALL ranked items (a montage teaser of the whole list)",
+      "first_shot": "strongest single image, no white flash"
+    },
+    "each_entry": {
+      "rank_announcement": {
+        "cut_on": "the word 'number' (or the rank number itself)",
+        "effects": ["white flash 8 frames (NOT on the video's first shot)", "punch-in zoom", "whoosh sound just before the cut", "bass hit on the cut"],
+        "shot": "title card (fit mode) or the entry's most recognisable character/scene"
+      },
+      "justification": {
+        "cut_every_seconds": [1.0, 2.2],
+        "rule": "every named character, event or claim gets its own shot at the word it is spoken"
+      },
+      "mood_by_rank": {
+        "bottom_entries (worst)": "cold grade (desaturated blue-grey) on negative claims, red tint on 'destroyed / ruined / shock value' claims, glitch on 'cheap / erased / hollow'",
+        "middle_entries": "default grade, mixed",
+        "top_entries (best)": "warm grade (gold/orange) on praise, punch-in zooms and shakes on hype moments (finales, betrayals, big fights)"
+      }
+    },
+    "number_1": {
+      "rule": "Biggest build-up: on 'and sitting at number 1' use a black beat (0.3-0.5 s) before the reveal, then flash + bass hit on the title.",
+      "pacing": "slightly faster cuts (0.8-1.4 s) through the praise"
+    },
+    "outro": {
+      "shots": "1-2 warm, calm shots (characters together, a smile, the best season's hero)",
+      "cta": "end on a clean character close-up; no text overlay besides captions"
+    }
+  },
+
+  "effects_library": {
+    "push_in": "every shot slowly zooms 1.00 -> 1.06-1.20 over its duration",
+    "punch": "fast zoom snap 1.00 -> 1.16 in about 0.1 s at the start of the shot",
+    "shake": "start amplitude 24 px x / 17 px y, decays quickly (exp(-t*6)); base zoom 1.07 so no edges show",
+    "flash": "8-frame fade in from white (never on the first shot of the video)",
+    "glitch": "RGB split 9 px + light film noise",
+    "black_cut": "pure black frame for 0.5-1.2 s (captions stay visible) on words like 'gone', 'erased', 'ends'",
+    "grades": {
+      "default": "contrast 1.10, saturation 1.25, light vignette",
+      "warm": "red/orange up, blue down, saturation 1.18 - praise, family, hope, finales",
+      "cold": "saturation 0.55, blue up - death, loss, hollow, bad seasons",
+      "red": "strong red tint, higher contrast - violence, destruction, rage"
+    },
+    "progress_bar": "12 px light blue (#9BE7FF) bar at the top filling left to right"
+  },
+
+  "captions": {
+    "font": "Impact",
+    "size": 118,
+    "uppercase": true,
+    "position": "centre-x, 67% from top",
+    "max_words_per_line": 3,
+    "max_characters_per_line": 15,
+    "text_color": "#FFFFFF",
+    "outline": "#000000, 9 px",
+    "shadow_px": 4,
+    "highlight_current_word": "#9BE7FF, pops to 118%",
+    "emphasis_words": "#FF3B3B, pops to 140% - for a ranking use: worst, best, cheap, hollow, ruthless, terrifying, greatest, masterpiece, untouchable, and the rank numbers",
+    "line_pop_in": "70% -> 100% in 120 ms",
+    "no_overlap": true,
+    "spelling": "correct character and place names"
+  },
+
+  "audio": {
+    "voiceover": 1.0,
+    "ambient_music": "0.18 volume, 1.5 s fade in, 2.5 s fade out, loop if shorter",
+    "bass_hits": "on every rank announcement + the #1 reveal (volume 0.55)",
+    "whoosh": "0.18 s before every rank cut and on fast montage cuts (volume 0.32)"
+  },
+
+  "edit_plan_format": {
+    "title": "short title",
+    "duration_s": 126.9,
+    "sources": [{ "id": "A", "url": "https://youtu.be/...", "contains": "what is in it + warnings (subtitles, mascot, letterbox)" }],
+    "entries": [
+      {
+        "rank": 8,
+        "title": "Avatar: Seven Havens - Book 1",
+        "starts_at_s": 6.42,
+        "mood": "cold",
+        "shots": [
+          { "t": 6.42, "source": "H", "source_time": "0:12", "on_screen": "Seven Havens title card", "effects": ["flash", "punch", "fit"] },
+          { "t": 9.88, "source": "H", "source_time": "0:45", "on_screen": "destroyed world / wasteland", "effects": ["red", "shake"] }
+        ]
+      }
+    ],
+    "bass_hits_at_s": [6.42, 23.44],
+    "whoosh_at_s": [6.24, 23.26],
+    "missing_footage_notes": ["Entry X has no footage in the links; used Y instead"]
+  },
+
+  "quality_checklist": [
+    "First shot has no white flash and is not a pale/white frame",
+    "No stamps or big colored text besides captions",
+    "Every rank announcement cuts to that entry exactly on the word 'number'",
+    "Every named character/event appears when named",
+    "No subtitles, watermarks, mascots, letterbox bars or black frames in the crop (except intended black cuts)",
+    "Captions never overlap and never touch the screen edges",
+    "60 fps, 1080x1920"
+  ]
+}
